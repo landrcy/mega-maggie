@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mega Maggie</title>
+  <meta name="description" content="An interactive, living 3D Maggie model built entirely out of untinted real Maggie photos — a 3D spin-off of DDOM." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="viewport" aria-label="Interactive 3D Mega Maggie photo mosaic"></canvas>
+
+  <!-- Loading Veil -->
+  <div id="loadingOverlay" class="loading-overlay">
+    <div class="loading-card">
+      <div class="loading-title">Mega Maggie</div>
+      <div id="loadingMsg" class="loading-msg">Assembling 950 untinted Maggie photos onto 3D Maggie…</div>
+    </div>
+  </div>
+
+  <!-- Top-Left Title & Telemetry -->
+  <header class="hud-top-left">
+    <div class="title-card">
+      <div class="title-row">
+        <h1>Mega Maggie</h1>
+        <span class="spinoff-tag">DDOM 3D</span>
+      </div>
+      <p id="statsPill" class="stats-line">Matching 950 unique untinted Maggie photos…</p>
+    </div>
+  </header>
+
+  <!-- Top-Right View & Tool Controls -->
+  <aside class="hud-top-right" aria-label="Camera and interaction controls">
+    <div class="pill-group" role="group" aria-label="Interaction tool">
+      <button type="button" class="pill-btn is-active" data-tool="inspect" title="Click tiles to inspect HD photos; click floor to call Maggie">Inspect</button>
+      <button type="button" class="pill-btn" data-tool="pet" title="Rub Maggie's head or belly to pet her">Pet</button>
+    </div>
+
+    <div class="pill-group" role="group" aria-label="Camera presets">
+      <button type="button" class="pill-btn" data-cam="full">Full</button>
+      <button type="button" class="pill-btn" data-cam="face">Face</button>
+      <button type="button" class="pill-btn" data-cam="closeup">Close-Up</button>
+    </div>
+
+    <button type="button" id="lightToggleBtn" class="pill-btn pill-solo" title="Toggle soft neutral 3D studio lighting vs 100% flat raw pixels">Light: Studio</button>
+  </aside>
+
+  <!-- Bottom-Left Live Tile Hover Readout -->
+  <div id="hoverChip" class="hover-chip" hidden>
+    <strong id="hoverChipDate">Aug 6, 2026 · #133</strong>
+    <span id="hoverChipPart">Face &amp; Snout · click for HD photo</span>
+  </div>
+
+  <!-- Bottom-Center Command Dock -->
+  <nav class="hud-bottom" aria-label="Maggie commands">
+    <div class="status-strip">
+      <span id="statusAction" class="status-action">Standing &amp; looking around</span>
+      <span class="status-sep">·</span>
+      <span id="toolHint" class="tool-hint">Click any tile on Maggie for HD photo · Click floor to call her · Scroll to zoom</span>
+    </div>
+    <div class="command-dock" role="group" aria-label="Maggie actions">
+      <button type="button" class="cmd-btn is-active" data-cmd="roam">Roam</button>
+      <button type="button" class="cmd-btn" data-cmd="walk">Walk</button>
+      <button type="button" class="cmd-btn" data-cmd="sit">Sit</button>
+      <button type="button" class="cmd-btn" data-cmd="roll">Roll Over</button>
+      <button type="button" class="cmd-btn" data-cmd="nap">Nap</button>
+    </div>
+  </nav>
+
+  <!-- DDOM-Style HD Photo Tile Inspector Lightbox -->
+  <div id="lightbox" class="lightbox-backdrop" hidden>
+    <div class="lightbox-card" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+      <div class="lightbox-head">
+        <div>
+          <h2 id="lbTitle" class="lightbox-title">Maggie #133</h2>
+          <p id="lbMeta" class="lightbox-meta">Aug 6, 2026 · Located on Face &amp; Snout</p>
+        </div>
+        <button type="button" id="lbCloseBtn" class="lb-close" aria-label="Close photo">×</button>
+      </div>
+      <div class="lightbox-media">
+        <div id="lbLoading" class="lb-loading">Loading HD Maggie photo…</div>
+        <img id="lbImg" class="lb-img" alt="" />
+      </div>
+      <div class="lightbox-foot">
+        <span class="swatch-group">
+          <span id="lbSwatch" class="color-swatch"></span>
+          <span id="lbRgb" class="mono-meta">Natural color · 0% tint</span>
+        </span>
+        <span class="mono-meta">Press Esc to close</span>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
