@@ -279,7 +279,7 @@ export function createMaggieSkeleton() {
   }
 
   function update(dt) {
-    const safeDt = Math.min(dt, 0.05);
+    const safeDt = Math.max(0, Math.min(dt, 0.05));
     state.time += safeDt;
     const t = state.time;
 

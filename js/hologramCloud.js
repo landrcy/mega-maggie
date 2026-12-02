@@ -864,7 +864,7 @@ export function createMaggieHologramCloud(skeleton, photosMeta, atlases) {
   }
 
   function update(dt) {
-    const safeDt = Math.min(dt, 0.05);
+    const safeDt = Math.max(0, Math.min(dt, 0.05));
     const t = skeleton.state.time;
     const isScattered = skeleton.state.scattered;
     const blinkAmt = skeleton.state.blinkAmt;

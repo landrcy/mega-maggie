@@ -373,10 +373,10 @@ async function init() {
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
-  let lastTime = performance.now();
+  let lastTime = null;
   function animate(now) {
     requestAnimationFrame(animate);
-    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    const dt = lastTime === null ? 0.016 : Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
     lastTime = now;
 
     maggie.setLookTarget(camera.position);
