@@ -1,4 +1,4 @@
-// Warm sunlit studio floor, pale-oak procedural texture, soft PCF shadows, call ripples & petting sparkles
+// Warm sunlit pale-oak studio floor, soft dynamic hologram shadow, click-to-call ripples & petting sparkles
 
 import * as THREE from 'three';
 
@@ -56,27 +56,32 @@ function createPaleOakFloorTexture() {
   return tex;
 }
 
+function createSoftShadowTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  const grad = ctx.createRadialGradient(128, 128, 10, 128, 128, 122);
+  grad.addColorStop(0.0, 'rgba(92, 72, 54, 0.34)');
+  grad.addColorStop(0.45, 'rgba(92, 72, 54, 0.18)');
+  grad.addColorStop(0.78, 'rgba(92, 72, 54, 0.05)');
+  grad.addColorStop(1.0, 'rgba(92, 72, 54, 0.0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 export function createStudioEnvironment(scene, maxAniso = 8) {
   scene.background = new THREE.Color('#f5efe7');
-  // Smooth cyclorama fog dissolves the distant floor completely into the sunlit studio backdrop — zero horizon seam!
   scene.fog = new THREE.Fog('#f5efe7', 6.5, 16.5);
 
-  const hemi = new THREE.HemisphereLight(0xfffdf9, 0xe4d9ca, 0.98);
+  const hemi = new THREE.HemisphereLight(0xfffdf9, 0xe4d9ca, 1.05);
   scene.add(hemi);
 
-  const sun = new THREE.DirectionalLight(0xfffaf2, 0.82);
+  const sun = new THREE.DirectionalLight(0xfffaf2, 0.65);
   sun.position.set(3.2, 6.2, 3.6);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.camera.near = 1.0;
-  sun.shadow.camera.far = 16.0;
-  const d = 4.2;
-  sun.shadow.camera.left = -d;
-  sun.shadow.camera.right = d;
-  sun.shadow.camera.top = d;
-  sun.shadow.camera.bottom = -d;
-  sun.shadow.bias = -0.0006;
-  sun.shadow.radius = 4.5;
   scene.add(sun);
 
   const oakTex = createPaleOakFloorTexture();
@@ -86,13 +91,25 @@ export function createStudioEnvironment(scene, maxAniso = 8) {
   floorGeo.rotateX(-Math.PI / 2);
   const floorMat = new THREE.MeshStandardMaterial({
     map: oakTex,
-    roughness: 0.85,
+    roughness: 0.86,
     metalness: 0.0,
   });
   const floor = new THREE.Mesh(floorGeo, floorMat);
   floor.name = 'StudioFloor';
-  floor.receiveShadow = true;
   scene.add(floor);
+
+  // Soft ambient ground shadow pool floating gently beneath the Maggie hologram cloud
+  const shadowGeo = new THREE.PlaneGeometry(1.15, 1.65);
+  shadowGeo.rotateX(-Math.PI / 2);
+  const shadowMat = new THREE.MeshBasicMaterial({
+    map: createSoftShadowTexture(),
+    transparent: true,
+    depthWrite: false,
+    opacity: 0.9,
+  });
+  const cloudShadow = new THREE.Mesh(shadowGeo, shadowMat);
+  cloudShadow.position.y = 0.004;
+  scene.add(cloudShadow);
 
   const ripples = [];
   const rippleGeo = new THREE.RingGeometry(0.11, 0.145, 36);
@@ -112,7 +129,7 @@ export function createStudioEnvironment(scene, maxAniso = 8) {
   }
 
   const sparkles = [];
-  const sparkGeo = new THREE.SphereGeometry(0.018, 8, 8);
+  const sparkGeo = new THREE.SphereGeometry(0.017, 8, 8);
 
   function spawnPetSparkle(worldPos) {
     const mat = new THREE.MeshBasicMaterial({
@@ -139,7 +156,18 @@ export function createStudioEnvironment(scene, maxAniso = 8) {
     });
   }
 
-  function update(dt) {
+  function update(dt, maggieRoot, isScattered = false) {
+    if (maggieRoot) {
+      cloudShadow.position.x = maggieRoot.position.x;
+      cloudShadow.position.z = maggieRoot.position.z;
+      cloudShadow.rotation.y = maggieRoot.rotation.y;
+      const tgtOp = isScattered ? 0.18 : 0.92;
+      shadowMat.opacity += (tgtOp - shadowMat.opacity) * Math.min(1, dt * 5);
+      const tgtSc = isScattered ? 2.4 : 1.0;
+      cloudShadow.scale.x += (tgtSc - cloudShadow.scale.x) * Math.min(1, dt * 4);
+      cloudShadow.scale.z += (tgtSc - cloudShadow.scale.z) * Math.min(1, dt * 4);
+    }
+
     for (let i = ripples.length - 1; i >= 0; i--) {
       const r = ripples[i];
       r.age += dt;

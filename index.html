@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Mega Maggie</title>
-  <meta name="description" content="An interactive, living 3D Maggie model built entirely out of untinted real Maggie photos — a 3D spin-off of DDOM." />
+  <meta name="description" content="A shifting holographic cloud of real untinted Maggie photos that forms a living, interactive Maggie — a 3D spin-off of DDOM." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -18,13 +18,13 @@
   </script>
 </head>
 <body>
-  <canvas id="viewport" aria-label="Interactive 3D Mega Maggie photo mosaic"></canvas>
+  <canvas id="viewport" aria-label="Interactive holographic cloud of real Maggie photos"></canvas>
 
   <!-- Loading Veil -->
   <div id="loadingOverlay" class="loading-overlay">
     <div class="loading-card">
       <div class="loading-title">Mega Maggie</div>
-      <div id="loadingMsg" class="loading-msg">Assembling 950 untinted Maggie photos onto 3D Maggie…</div>
+      <div id="loadingMsg" class="loading-msg">Gathering 950 untinted Maggie photos into a living cloud…</div>
     </div>
   </div>
 
@@ -33,7 +33,7 @@
     <div class="title-card">
       <div class="title-row">
         <h1>Mega Maggie</h1>
-        <span class="spinoff-tag">DDOM 3D</span>
+        <span class="spinoff-tag">DDOM HOLOGRAM</span>
       </div>
       <p id="statsPill" class="stats-line">Matching 950 unique untinted Maggie photos…</p>
     </div>
@@ -42,20 +42,20 @@
   <!-- Top-Right View & Tool Controls -->
   <aside class="hud-top-right" aria-label="Camera and interaction controls">
     <div class="pill-group" role="group" aria-label="Interaction tool">
-      <button type="button" class="pill-btn is-active" data-tool="inspect" title="Click tiles to inspect HD photos; click floor to call Maggie">Inspect</button>
-      <button type="button" class="pill-btn" data-tool="pet" title="Rub Maggie's head or belly to pet her">Pet</button>
+      <button type="button" class="pill-btn is-active" data-tool="inspect" title="Click any floating photo for HD view; click floor to call Maggie">Inspect</button>
+      <button type="button" class="pill-btn" data-tool="pet" title="Swipe through the cloud to ripple & pet Maggie">Pet</button>
     </div>
 
     <div class="pill-group" role="group" aria-label="Camera presets">
       <button type="button" class="pill-btn" data-cam="full">Full</button>
       <button type="button" class="pill-btn" data-cam="face">Face</button>
-      <button type="button" class="pill-btn" data-cam="closeup">Close-Up</button>
+      <button type="button" class="pill-btn" data-cam="closeup">Inside Cloud</button>
     </div>
 
-    <button type="button" id="lightToggleBtn" class="pill-btn pill-solo" title="Toggle soft neutral 3D studio lighting vs 100% flat raw pixels">Light: Studio</button>
+    <button type="button" id="cloudToggleBtn" class="pill-btn pill-solo" title="Switch between airy hologram cloud drift and tight silhouette">Cloud: Airy</button>
   </aside>
 
-  <!-- Bottom-Left Live Tile Hover Readout -->
+  <!-- Bottom-Left Live Floating Photo Readout -->
   <div id="hoverChip" class="hover-chip" hidden>
     <strong id="hoverChipDate">Aug 6, 2026 · #133</strong>
     <span id="hoverChipPart">Face &amp; Snout · click for HD photo</span>
@@ -64,9 +64,9 @@
   <!-- Bottom-Center Command Dock -->
   <nav class="hud-bottom" aria-label="Maggie commands">
     <div class="status-strip">
-      <span id="statusAction" class="status-action">Standing &amp; looking around</span>
+      <span id="statusAction" class="status-action">Shimmering &amp; looking around</span>
       <span class="status-sep">·</span>
-      <span id="toolHint" class="tool-hint">Click any tile on Maggie for HD photo · Click floor to call her · Scroll to zoom</span>
+      <span id="toolHint" class="tool-hint">Orbit to see 2D photos shift in 3D · Click any photo for HD · Click floor to call her</span>
     </div>
     <div class="command-dock" role="group" aria-label="Maggie actions">
       <button type="button" class="cmd-btn is-active" data-cmd="roam">Roam</button>
@@ -74,16 +74,17 @@
       <button type="button" class="cmd-btn" data-cmd="sit">Sit</button>
       <button type="button" class="cmd-btn" data-cmd="roll">Roll Over</button>
       <button type="button" class="cmd-btn" data-cmd="nap">Nap</button>
+      <button type="button" class="cmd-btn" data-cmd="scatter">Scatter</button>
     </div>
   </nav>
 
-  <!-- DDOM-Style HD Photo Tile Inspector Lightbox -->
+  <!-- DDOM-Style HD Photo Inspector Lightbox -->
   <div id="lightbox" class="lightbox-backdrop" hidden>
     <div class="lightbox-card" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
       <div class="lightbox-head">
         <div>
           <h2 id="lbTitle" class="lightbox-title">Maggie #133</h2>
-          <p id="lbMeta" class="lightbox-meta">Aug 6, 2026 · Located on Face &amp; Snout</p>
+          <p id="lbMeta" class="lightbox-meta">Aug 6, 2026 · Floating in Face &amp; Snout</p>
         </div>
         <button type="button" id="lbCloseBtn" class="lb-close" aria-label="Close photo">×</button>
       </div>

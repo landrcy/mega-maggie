@@ -1,8 +1,8 @@
 # Mega Maggie
 
-An interactive, living 3D Maggie model made entirely out of untinted real Maggie photos — a 3D spin-off of **DDOM (Daily Dose of Maggie)**.
+A shifting 2D-in-3D holographic cloud of **~1,800 real, un-stretched, untinted Maggie photographs** that flows, breathes, and animates as a living Maggie — a spin-off of **DDOM (Daily Dose of Maggie)**.
 
 ## Highlights
-- **100% Untinted Real Photos (0% Color Tint):** Packs all 950 pure Maggie photos into 4 crisp `2048×2048` texture atlases (`128×128` per tile) sampled with WebGL2 `textureGrad()` for zero mipmap seam bleed and sharp close-up inspection.
-- **Salience-First Anti-Duplicate Mosaic Solver:** Matches every patch of Maggie's 3D anatomy (creamy-white face/chest/paws, warm biscuit-fawn back, rosy inner radar ears, amber tear streaks, dark eyes with white-photo catchlights, dark nose) in perceptual CIELAB space while prioritizing unique Maggie photos and enforcing strict 3D spatial separation so duplicates never sit near each other.
-- **Living Articulated Behaviors & Interactions:** Roams, walks (click anywhere on the sunlit oak studio floor to call her over), sits, rolls over for belly rubs, and takes cozy sphinx naps. Switch to **Pet** mode to rub her head or belly, or click any photo tile on her moving 3D body to open that exact Maggie photo in HD.
+- **Floating 2D-in-3D Photo Hologram (`0%` Tint):** Every floating photograph faces the camera at its true natural aspect ratio (portrait, landscape, or square — zero stretching onto a solid body) while occupying real 3D depth so orbiting 360° reveals Maggie from every angle in rich parallax.
+- **Salience-First Anti-Duplicate Color Matching:** Uses **900+ unique pure Maggie photos** across her cloud with strict 3D spatial separation so duplicates never float near each other, matching natural dark photos to her eyes and nose, rosy photos to her inner radar ears, creamy-white photos to her face/chest/paws, and toasted-fawn photos to her back.
+- **Living Behaviors & Interactions:** `Roam`, `Walk` (click anywhere on the sunlit oak floor to call her over), `Sit`, `Roll Over`, `Nap`, and `Scatter` (bursts the hologram into a swirling Maggie memory galaxy and reforms her). Switch to **Pet** to ripple and swirl the photo cloud, fly **Inside Cloud**, or click any floating photograph to open it in HD.
