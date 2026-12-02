@@ -1,5 +1,7 @@
-// Invisible articulated 3D Maggie skeletal rig & smooth living behavior controller
-// Drives the shifting 2D-in-3D holographic cloud of floating Maggie photographs!
+// Anatomically studied 3D Maggie skeletal rig & authentic real-Maggie pose controller
+// Proportions & signature poses modeled directly from Maggie's photographs:
+// low-slung sturdy torso, full white chest ruff, short plush neck, medium side-splayed airplane ears,
+// domed brow + sleek wedge snout + tear streaks, dainty slender legs with angled hocks, plush curved plume tail.
 
 import * as THREE from 'three';
 
@@ -17,72 +19,79 @@ export function createMaggieSkeleton() {
   const root = new THREE.Group();
   root.name = 'MaggieHologramRoot';
 
+  // Real Maggie is low-slung & sturdy: leg clearance below chest is ~40% of shoulder height
   const body = new THREE.Group();
-  body.position.set(0, 0.62, 0);
+  body.position.set(0, 0.48, 0);
   root.add(body);
 
+  // Short, plush, broad ruff neck bridging smoothly from her full white chest into her head
   const neck = new THREE.Group();
-  neck.position.set(0, 0.11, 0.30);
+  neck.position.set(0, 0.095, 0.34);
   body.add(neck);
 
   const head = new THREE.Group();
-  head.position.set(0, 0.24, 0.12);
+  head.position.set(0, 0.165, 0.115);
   neck.add(head);
 
+  // Sleek tapered wedge muzzle ending cleanly in her broad dark chocolate-black button nose
   const nose = new THREE.Group();
-  nose.position.set(0, 0.026, 0.328);
+  nose.position.set(0, 0.026, 0.268);
   head.add(nose);
 
+  // Soulful eyes positioned cleanly proud on her smooth domed brow above the stop
   const eyeL = new THREE.Group();
-  eyeL.position.set(0.088, 0.078, 0.132);
+  eyeL.position.set(0.078, 0.082, 0.118);
   head.add(eyeL);
 
   const eyeR = new THREE.Group();
-  eyeR.position.set(-0.088, 0.078, 0.132);
+  eyeR.position.set(-0.078, 0.082, 0.118);
   head.add(eyeR);
 
   const lidL = new THREE.Group();
-  lidL.position.set(0.088, 0.082, 0.138);
+  lidL.position.set(0.078, 0.084, 0.122);
   head.add(lidL);
 
   const lidR = new THREE.Group();
-  lidR.position.set(-0.088, 0.082, 0.138);
+  lidR.position.set(-0.078, 0.084, 0.122);
   head.add(lidR);
 
   const tongue = new THREE.Group();
-  tongue.position.set(0, -0.028, 0.23);
+  tongue.position.set(0, -0.024, 0.195);
   head.add(tongue);
 
+  // Medium-sized sleek triangular "airplane" ears rooted lower & wider on the sides of her skull
   const earL = new THREE.Group();
-  earL.position.set(0.106, 0.140, -0.018);
+  earL.position.set(0.118, 0.112, -0.042);
   head.add(earL);
 
   const earR = new THREE.Group();
-  earR.position.set(-0.106, 0.140, -0.018);
+  earR.position.set(-0.118, 0.112, -0.042);
   head.add(earR);
 
+  // Shorter, dainty, slender white front legs beneath her broad chest
   function makeFrontLeg(side) {
     const up = new THREE.Group();
-    up.position.set(side * 0.115, -0.05, 0.25);
+    up.position.set(side * 0.110, -0.055, 0.25);
     body.add(up);
     const lo = new THREE.Group();
-    lo.position.set(0, -0.262, -0.006);
+    lo.position.set(0, -0.195, -0.005);
     up.add(lo);
     const paw = new THREE.Group();
-    paw.position.set(0, -0.270, 0.024);
+    paw.position.set(0, -0.200, 0.022);
     lo.add(paw);
     return { up, lo, paw };
   }
 
+  // Broad muscular thighs with pronounced angled hocks & dainty white ankles
   function makeBackLeg(side) {
     const up = new THREE.Group();
-    up.position.set(side * 0.122, -0.02, -0.30);
+    up.position.set(side * 0.124, -0.020, -0.32);
     body.add(up);
     const lo = new THREE.Group();
-    lo.position.set(0, -0.276, -0.012);
+    lo.position.set(0, -0.215, -0.012);
     up.add(lo);
     const paw = new THREE.Group();
-    paw.position.set(0, -0.276, 0.022);
+    paw.position.set(0, -0.215, 0.022);
     lo.add(paw);
     return { up, lo, paw };
   }
@@ -92,14 +101,15 @@ export function createMaggieSkeleton() {
   const legBL = makeBackLeg(1);
   const legBR = makeBackLeg(-1);
 
+  // Plush feathered curved plume tail
   const tail1 = new THREE.Group();
-  tail1.position.set(0, 0.105, -0.43);
+  tail1.position.set(0, 0.088, -0.45);
   body.add(tail1);
   const tail2 = new THREE.Group();
-  tail2.position.set(0, 0.165, -0.03);
+  tail2.position.set(0, 0.155, -0.022);
   tail1.add(tail2);
   const tail3 = new THREE.Group();
-  tail3.position.set(0, 0.155, 0.03);
+  tail3.position.set(0, 0.145, 0.022);
   tail2.add(tail3);
 
   const bones = {
@@ -132,18 +142,19 @@ export function createMaggieSkeleton() {
   };
 
   const state = {
-    mode: 'roam',             // 'roam' | 'walk' | 'sit' | 'roll' | 'nap' | 'stand'
-    action: 'idle',           // 'idle' | 'walk' | 'sit' | 'roll' | 'nap'
-    autoTimer: 4.5,
+    mode: 'roam',             // 'roam' | 'walk' | 'sit' | 'sphinx' | 'squint' | 'roll' | 'flop' | 'stand'
+    action: 'idle',           // 'idle' | 'walk' | 'sit' | 'sphinx' | 'squint' | 'roll' | 'flop'
+    autoTimer: 4.8,
     time: 0,
     walkPhase: 0,
     targetPos: null,
-    heading: 0.42,
-    lookTarget: new THREE.Vector3(1.2, 1.0, 2.5),
+    heading: 0.44,
+    lookTarget: new THREE.Vector3(1.2, 0.9, 2.2),
     blinkTimer: 2.8,
     blinkProgress: 0,
-    blinkAmt: 0,              // 0 = eyes wide open, 1 = eyes closed
-    tongueAmt: 0,             // 0 = tucked, 1 = out happy
+    blinkAmt: 0,              // 0 = eyes open, 1 = eyes fully shut (blink / side flop nap)
+    squintAmt: 0,             // 0 = round eyes, 1 = iconic sunbeam horizontal squint slits!
+    tongueAmt: 0,             // 0 = tucked, 1 = happy tongue out
     petExcitement: 0,
     bellyPetAccum: 0,
     scattered: false,
@@ -153,23 +164,23 @@ export function createMaggieSkeleton() {
   root.rotation.y = state.heading;
 
   function applyStandingRest() {
-    body.position.set(0, 0.62, 0);
+    body.position.set(0, 0.48, 0);
     body.rotation.set(0, 0, 0);
     neck.rotation.set(0.08, 0, 0);
     head.rotation.set(-0.06, 0, 0);
-    earL.rotation.set(0.12, 0.16, -0.44);
-    earR.rotation.set(0.12, -0.16, 0.44);
+    earL.rotation.set(-0.30, -0.26, -0.84);
+    earR.rotation.set(-0.30, 0.26, 0.84);
     legFL.up.rotation.set(0.02, 0, 0);
-    legFL.lo.rotation.set(-0.04, 0, 0);
+    legFL.lo.rotation.set(-0.03, 0, 0);
     legFR.up.rotation.set(0.02, 0, 0);
-    legFR.lo.rotation.set(-0.04, 0, 0);
-    legBL.up.rotation.set(-0.14, 0, 0);
-    legBL.lo.rotation.set(0.20, 0, 0);
-    legBR.up.rotation.set(-0.14, 0, 0);
-    legBR.lo.rotation.set(0.20, 0, 0);
-    tail1.rotation.set(-0.52, 0, 0);
-    tail2.rotation.set(0.22, 0, 0);
-    tail3.rotation.set(0.24, 0, 0);
+    legFR.lo.rotation.set(-0.03, 0, 0);
+    legBL.up.rotation.set(-0.22, 0, 0);
+    legBL.lo.rotation.set(0.42, 0, 0);
+    legBR.up.rotation.set(-0.22, 0, 0);
+    legBR.lo.rotation.set(0.42, 0, 0);
+    tail1.rotation.set(-0.46, 0, 0);
+    tail2.rotation.set(0.28, 0, 0);
+    tail3.rotation.set(0.32, 0, 0);
     root.updateMatrixWorld(true);
   }
   applyStandingRest();
@@ -185,19 +196,26 @@ export function createMaggieSkeleton() {
     state.scattered = false;
     state.mode = mode;
     if (mode === 'roam') {
-      state.autoTimer = 2.4;
+      state.autoTimer = 2.6;
       setAction('idle');
     } else if (mode === 'walk') {
       pickRandomWalkTarget();
     } else if (mode === 'sit') {
       state.targetPos = null;
       setAction('sit');
+    } else if (mode === 'sphinx') {
+      state.targetPos = null;
+      setAction('sphinx');
+    } else if (mode === 'squint') {
+      state.targetPos = null;
+      setAction('squint');
     } else if (mode === 'roll') {
       state.targetPos = null;
       setAction('roll');
-    } else if (mode === 'nap') {
+    } else if (mode === 'flop' || mode === 'nap') {
+      state.mode = 'flop';
       state.targetPos = null;
-      setAction('nap');
+      setAction('flop');
     } else if (mode === 'stand') {
       state.targetPos = null;
       setAction('idle');
@@ -214,10 +232,10 @@ export function createMaggieSkeleton() {
   function pickRandomWalkTarget() {
     for (let tries = 0; tries < 8; tries++) {
       const ang = Math.random() * Math.PI * 2;
-      const rad = 0.7 + Math.random() * 1.8;
+      const rad = 0.65 + Math.random() * 1.75;
       const tx = Math.cos(ang) * rad;
       const tz = Math.sin(ang) * rad;
-      if (Math.hypot(tx - root.position.x, tz - root.position.z) > 0.75) {
+      if (Math.hypot(tx - root.position.x, tz - root.position.z) > 0.72) {
         state.targetPos = new THREE.Vector3(tx, 0, tz);
         setAction('walk');
         return;
@@ -272,18 +290,24 @@ export function createMaggieSkeleton() {
       state.autoTimer -= safeDt;
       if (state.autoTimer <= 0 && state.action !== 'walk') {
         const r = Math.random();
-        if (r < 0.44) {
+        if (r < 0.34) {
           pickRandomWalkTarget();
           state.autoTimer = 7.0;
-        } else if (r < 0.66) {
+        } else if (r < 0.50) {
           setAction('sit');
-          state.autoTimer = 5.5 + Math.random() * 4.0;
-        } else if (r < 0.82) {
+          state.autoTimer = 5.5 + Math.random() * 3.5;
+        } else if (r < 0.64) {
+          setAction('sphinx');
+          state.autoTimer = 6.0 + Math.random() * 3.5;
+        } else if (r < 0.77) {
+          setAction('squint');
+          state.autoTimer = 5.0 + Math.random() * 3.0;
+        } else if (r < 0.88) {
           setAction('roll');
           state.autoTimer = 5.0 + Math.random() * 3.0;
-        } else if (r < 0.94) {
-          setAction('nap');
-          state.autoTimer = 6.5 + Math.random() * 4.0;
+        } else if (r < 0.96) {
+          setAction('flop');
+          state.autoTimer = 6.5 + Math.random() * 3.5;
         } else {
           setAction('idle');
           state.autoTimer = 3.5 + Math.random() * 2.5;
@@ -301,21 +325,22 @@ export function createMaggieSkeleton() {
         if (state.mode === 'walk') {
           pickRandomWalkTarget();
         } else {
-          setAction(Math.random() < 0.45 ? 'sit' : 'idle');
+          const next = Math.random();
+          setAction(next < 0.35 ? 'sit' : next < 0.62 ? 'squint' : 'idle');
           state.autoTimer = 4.5 + Math.random() * 3.5;
         }
       } else {
         const desiredHeading = Math.atan2(dx, dz);
         const angleErr = shortestAngleDiff(state.heading, desiredHeading);
-        state.heading += angleErr * Math.min(1, safeDt * 5.2);
+        state.heading += angleErr * Math.min(1, safeDt * 5.4);
         root.rotation.y = state.heading;
 
         const alignFactor = Math.max(0.15, Math.cos(Math.min(Math.PI * 0.5, Math.abs(angleErr))));
-        const speed = 1.02 * alignFactor * Math.min(1, dist * 1.8);
+        const speed = 0.96 * alignFactor * Math.min(1, dist * 1.8);
         root.position.x += Math.sin(state.heading) * speed * safeDt;
         root.position.z += Math.cos(state.heading) * speed * safeDt;
         walkSpeed = speed;
-        state.walkPhase += safeDt * (6.8 + speed * 3.2);
+        state.walkPhase += safeDt * (7.6 + speed * 3.4);
       }
     }
 
@@ -329,8 +354,8 @@ export function createMaggieSkeleton() {
     }
     const pulseBlink = state.blinkTimer <= 0 ? Math.sin(state.blinkProgress) : 0;
 
-    const breath = Math.sin(t * (state.action === 'nap' ? 1.8 : 2.9));
-    let bodyY = 0.62 + breath * 0.008;
+    const breath = Math.sin(t * (state.action === 'flop' ? 1.7 : 2.9));
+    let bodyY = 0.48 + breath * 0.007;
     let bodyPitch = 0;
     let bodyRoll = 0;
     let neckPitch = 0.08;
@@ -339,130 +364,230 @@ export function createMaggieSkeleton() {
     let headYaw = 0;
     let headRoll = 0;
 
-    let flHip = 0.02, flKnee = -0.04;
-    let frHip = 0.02, frKnee = -0.04;
-    let blHip = -0.14, blKnee = 0.20;
-    let brHip = -0.14, brKnee = 0.20;
+    let flHip = 0.02, flKnee = -0.03;
+    let frHip = 0.02, frKnee = -0.03;
+    let blHip = -0.22, blKnee = 0.42;
+    let brHip = -0.22, brKnee = 0.42;
 
-    let earSpread = 0.44;
-    let earPitch = 0.12;
+    // Real Maggie medium wide-set, slightly swept-back triangular airplane ears (image_3..5!)
+    let earLSpread = 0.84, earRSpread = 0.84;
+    let earLPitch = -0.30, earRPitch = -0.30;
+    let earLYaw = -0.28, earRYaw = 0.28;
+
     let blinkTarget = pulseBlink;
+    let squintTarget = 0.0;
     let tongueTarget = 0.0;
-    let tailBasePitch = -0.52;
-    let tailWagFreq = 5.5 + state.petExcitement * 9.0;
+    let tailBasePitch = -0.46;
+    let tail2Pitch = 0.28;
+    let tail3Pitch = 0.32;
+    let tailWagFreq = 5.6 + state.petExcitement * 9.0;
     let tailWagAmp = 0.24 + state.petExcitement * 0.48;
 
-    if (state.action === 'idle' || state.action === 'sit') {
+    // Gentle head look-at toward viewer during alert poses
+    if (state.action === 'idle' || state.action === 'sit' || state.action === 'sphinx' || state.action === 'squint') {
       const toCamX = state.lookTarget.x - root.position.x;
       const toCamZ = state.lookTarget.z - root.position.z;
       const worldYaw = Math.atan2(toCamX, toCamZ);
       const relYaw = shortestAngleDiff(state.heading, worldYaw);
-      const clampedYaw = Math.max(-0.55, Math.min(0.55, relYaw));
-      neckYaw = clampedYaw * 0.35;
-      headYaw = clampedYaw * 0.65;
-      headRoll = Math.sin(t * 0.85) * 0.08 + state.petExcitement * 0.12 * Math.sin(t * 4.5);
+      const maxYaw = state.action === 'squint' ? 0.68 : 0.56;
+      const clampedYaw = Math.max(-maxYaw, Math.min(maxYaw, relYaw));
+      neckYaw = clampedYaw * 0.36;
+      headYaw = clampedYaw * 0.64;
+      headRoll = Math.sin(t * 0.85) * 0.075 + state.petExcitement * 0.12 * Math.sin(t * 4.5);
     }
 
     if (state.action === 'walk') {
+      // Maggie's jaunty doorway trot (image_3.png): brisk short-legged bounce, wide airplane ears, high plumed tail
       const p = state.walkPhase;
       const sA = Math.sin(p);
       const sB = Math.sin(p + Math.PI);
       const liftA = Math.max(0, Math.cos(p));
       const liftB = Math.max(0, Math.cos(p + Math.PI));
-      const amp = Math.min(1, walkSpeed * 1.1);
+      const amp = Math.min(1, walkSpeed * 1.15);
 
-      bodyY = 0.61 + Math.abs(Math.sin(p)) * 0.03 * amp;
-      bodyPitch = 0.04 * amp;
-      bodyRoll = Math.sin(p) * 0.045 * amp;
+      bodyY = 0.475 + Math.abs(Math.sin(p)) * 0.024 * amp;
+      bodyPitch = 0.035 * amp;
+      bodyRoll = Math.sin(p) * 0.050 * amp;
 
-      flHip = sA * 0.48 * amp;
-      flKnee = -liftA * 0.65 * amp - 0.06;
-      brHip = -0.14 + sA * 0.44 * amp;
-      brKnee = 0.20 + liftA * 0.58 * amp;
+      flHip = sA * 0.46 * amp;
+      flKnee = -liftA * 0.62 * amp - 0.05;
+      brHip = -0.22 + sA * 0.42 * amp;
+      brKnee = 0.42 + liftA * 0.54 * amp;
 
-      frHip = sB * 0.48 * amp;
-      frKnee = -liftB * 0.65 * amp - 0.06;
-      blHip = -0.14 + sB * 0.44 * amp;
-      blKnee = 0.20 + liftB * 0.58 * amp;
+      frHip = sB * 0.46 * amp;
+      frKnee = -liftB * 0.62 * amp - 0.05;
+      blHip = -0.22 + sB * 0.42 * amp;
+      blKnee = 0.42 + liftB * 0.54 * amp;
 
       neckPitch = 0.14;
-      headPitch = -0.12;
-      earSpread = 0.38;
-      earPitch = 0.20;
-      tailWagFreq = 9.0;
-      tailWagAmp = 0.34;
-      tongueTarget = 0.65;
+      headPitch = -0.10;
+      const earBob = Math.sin(p * 2) * 0.06 * amp;
+      earLSpread = 0.94 + earBob;
+      earRSpread = 0.94 + earBob;
+      earLPitch = -0.22;
+      earRPitch = -0.22;
+      tailBasePitch = -0.36;
+      tail2Pitch = 0.30;
+      tail3Pitch = 0.34;
+      tailWagFreq = 9.8;
+      tailWagAmp = 0.36;
+      tongueTarget = 0.55;
     } else if (state.action === 'sit') {
-      bodyY = 0.42 + breath * 0.006;
-      bodyPitch = -0.46;
-      flHip = 0.42;
-      flKnee = 0.04;
-      frHip = 0.42;
-      frKnee = 0.04;
+      // Maggie's dignified broad-chest sit (image_5.png, #10, #13, #44): zero floor sink!
+      bodyY = 0.375 + breath * 0.006;
+      bodyPitch = -0.48;
+      flHip = 0.48;
+      flKnee = -0.02;
+      frHip = 0.48;
+      frKnee = -0.02;
       blHip = -1.24;
-      blKnee = 1.62;
+      blKnee = 2.04;
       brHip = -1.24;
-      brKnee = 1.62;
-      neckPitch = 0.38;
+      brKnee = 2.04;
+      neckPitch = 0.42;
       headPitch = 0.06;
-      headRoll = 0.14 * Math.sin(t * 0.9) + 0.06;
-      earSpread = 0.42;
-      earPitch = 0.16;
-      tailBasePitch = -1.15;
+      headRoll = 0.12 * Math.sin(t * 0.9) + 0.05;
+      earLSpread = 0.88;
+      earRSpread = 0.88;
+      earLPitch = -0.32;
+      earRPitch = -0.32;
+      tailBasePitch = -1.12;
+      tail2Pitch = 0.18;
+      tail3Pitch = 0.20;
       tailWagFreq = 6.2 + state.petExcitement * 7.5;
-      tailWagAmp = 0.32 + state.petExcitement * 0.40;
+      tailWagAmp = 0.30 + state.petExcitement * 0.40;
       tongueTarget = state.petExcitement > 0.25 ? 0.8 : 0.0;
-    } else if (state.action === 'roll') {
-      bodyY = 0.26;
-      bodyPitch = -0.05;
-      bodyRoll = 2.66 + Math.sin(t * 2.4) * 0.16;
-      const kick = Math.sin(t * 6.8);
-      flHip = 0.48 + kick * 0.16;
-      flKnee = -1.48 - kick * 0.18;
-      frHip = 0.44 - kick * 0.16;
-      frKnee = -1.42 + kick * 0.18;
-      blHip = -1.08 - kick * 0.16;
-      blKnee = 1.68 + kick * 0.20;
-      brHip = -1.02 + kick * 0.16;
-      brKnee = 1.62 - kick * 0.20;
-      neckPitch = -0.26;
-      headPitch = -0.18;
-      headYaw = Math.sin(t * 1.9) * 0.25;
-      earSpread = 0.78;
-      earPitch = -0.34;
-      tailBasePitch = -0.95;
-      tailWagFreq = 11.5;
-      tailWagAmp = 0.54;
-      tongueTarget = 1.0;
-    } else if (state.action === 'nap') {
-      bodyY = 0.22 + breath * 0.008;
+    } else if (state.action === 'sphinx') {
+      // Maggie's iconic couch/rug Sphinx Lounge (#16, #21, #34, #40, #45): zero floor sink!
+      bodyY = 0.245 + breath * 0.006;
+      bodyPitch = 0.03;
+      flHip = -1.52;
+      flKnee = -0.02;
+      frHip = -1.52;
+      frKnee = -0.02;
+      blHip = -1.44;
+      blKnee = 2.12;
+      brHip = -1.44;
+      brKnee = 2.12;
+      neckPitch = -0.02;
+      headPitch = 0.02 + breath * 0.015;
+      earLSpread = 0.94;
+      earRSpread = 0.94;
+      earLPitch = -0.34;
+      earRPitch = -0.34;
+      tailBasePitch = -1.36;
+      tail2Pitch = 0.10;
+      tail3Pitch = 0.12;
+      tailWagFreq = 2.8;
+      tailWagAmp = 0.12;
+      tongueTarget = 0.0;
+    } else if (state.action === 'squint') {
+      // Maggie's ICONIC Sunbeam Airplane-Ear Squint (image_2.png):
+      // full bright-white chest proud, wide horizontal Yoda/airplane ears, crisp dark squint slits, wagging tail!
+      bodyY = 0.475 + breath * 0.006;
       bodyPitch = 0.05;
-      flHip = -1.32;
-      flKnee = -0.16;
-      frHip = -1.32;
-      frKnee = -0.16;
-      blHip = -1.34;
-      blKnee = 2.02;
-      brHip = -1.34;
-      brKnee = 2.02;
-      neckPitch = 0.28;
-      headPitch = 0.20 + breath * 0.025;
-      headYaw = 0.14;
-      headRoll = 0.08;
-      earSpread = 0.56;
-      earPitch = -0.05;
+      flHip = 0.05;
+      flKnee = -0.04;
+      frHip = -0.04;
+      frKnee = 0.02;
+      blHip = -0.23;
+      blKnee = 0.43;
+      brHip = -0.23;
+      brKnee = 0.43;
+      neckPitch = 0.14;
+      headPitch = -0.12;
+      headRoll = 0.06 + Math.sin(t * 1.4) * 0.04;
+      earLSpread = 1.24;
+      earRSpread = 1.24;
+      earLPitch = -0.26;
+      earRPitch = -0.26;
+      earLYaw = -0.32;
+      earRYaw = 0.32;
+      squintTarget = 1.0;
+      blinkTarget = 0.0;
+      tailBasePitch = -0.34;
+      tail2Pitch = 0.28;
+      tail3Pitch = 0.32;
+      tailWagFreq = 11.2;
+      tailWagAmp = 0.44;
+      tongueTarget = 0.0;
+    } else if (state.action === 'roll') {
+      // FIXED Roll Over: back/spine rests gently at y≈0.06 while neck & head extend FORWARD along +Z
+      // and slightly UP toward the viewer (head/ears/nose 100% ABOVE floor — zero ground clipping!)
+      bodyY = 0.275 + Math.sin(t * 2.4) * 0.008;
+      bodyPitch = -0.04;
+      bodyRoll = 2.74 + Math.sin(t * 2.4) * 0.14;
+      const kick = Math.sin(t * 6.4);
+      flHip = 0.36 + kick * 0.16;
+      flKnee = -1.42 - kick * 0.18;
+      frHip = 0.32 - kick * 0.16;
+      frKnee = -1.36 + kick * 0.18;
+      blHip = -0.68 - kick * 0.16;
+      blKnee = 1.38 + kick * 0.20;
+      brHip = -0.62 + kick * 0.16;
+      brKnee = 1.32 - kick * 0.20;
+      neckPitch = 1.14;
+      headPitch = 0.22;
+      headYaw = Math.sin(t * 1.8) * 0.24;
+      headRoll = -0.18 + Math.sin(t * 2.4) * 0.10;
+      earLSpread = 1.10;
+      earRSpread = 1.10;
+      earLPitch = -0.28;
+      earRPitch = -0.28;
+      earLYaw = -0.30;
+      earRYaw = 0.30;
+      squintTarget = 0.50;
+      tailBasePitch = -1.62;
+      tail2Pitch = -0.14;
+      tail3Pitch = -0.10;
+      tailWagFreq = 11.0;
+      tailWagAmp = 0.46;
+      tongueTarget = 1.0;
+    } else if (state.action === 'flop') {
+      // Maggie's Iconic Couch Side-Flop Stretch Nap (image.png, #43, #52):
+      // lying completely on her side with BOTH ears cleanly above the floor (zero floor-clip!),
+      // front legs stretched stiff forward, hind legs bent showing dark black paw pads, tail straight behind!
+      bodyY = 0.245 + breath * 0.005;
+      bodyPitch = 0.0;
+      bodyRoll = 1.48;
+      flHip = -1.48;
+      flKnee = -0.05;
+      frHip = -1.24;
+      frKnee = -0.34;
+      blHip = -0.56;
+      blKnee = 1.24;
+      brHip = -0.38;
+      brKnee = 1.16;
+      neckPitch = 0.78;
+      neckYaw = -0.06;
+      headPitch = 0.16 + breath * 0.014;
+      headYaw = 0.04;
+      headRoll = 0.0;
+      // Top ear (left) rests angled back/up like image.png; bottom ear (right) tucks gently back along nape above floor!
+      earLSpread = 0.86;
+      earLPitch = -0.36;
+      earLYaw = -0.32;
+      earRSpread = 0.18;
+      earRPitch = -1.18;
+      earRYaw = 0.18;
       blinkTarget = 1.0;
-      tailBasePitch = -1.28;
-      tailWagFreq = 1.4;
-      tailWagAmp = 0.06;
+      squintTarget = 0.0;
+      tailBasePitch = -1.46;
+      tail2Pitch = -0.06;
+      tail3Pitch = -0.06;
+      tailWagFreq = 1.2;
+      tailWagAmp = 0.04;
       tongueTarget = 0.0;
     }
 
-    if (state.petExcitement > 0.05 && state.action !== 'nap') {
-      blinkTarget = Math.max(blinkTarget, state.petExcitement * 0.65);
-      earSpread += state.petExcitement * 0.24;
-      earPitch -= state.petExcitement * 0.26;
-      tongueTarget = Math.max(tongueTarget, state.petExcitement * 0.9);
+    // Petting bliss: horizontal airplane ears + happy sunbeam squint!
+    if (state.petExcitement > 0.05 && state.action !== 'flop') {
+      squintTarget = Math.max(squintTarget, state.petExcitement * 0.92);
+      earLSpread = Math.min(1.32, earLSpread + state.petExcitement * 0.28);
+      earRSpread = Math.min(1.32, earRSpread + state.petExcitement * 0.28);
+      earLPitch -= state.petExcitement * 0.14;
+      earRPitch -= state.petExcitement * 0.14;
+      tongueTarget = Math.max(tongueTarget, state.petExcitement * 0.85);
     }
 
     const k = 7.5;
@@ -476,13 +601,16 @@ export function createMaggieSkeleton() {
     head.rotation.y = damp(head.rotation.y, headYaw, k, safeDt);
     head.rotation.z = damp(head.rotation.z, headRoll, k, safeDt);
 
-    const earTwitch = Math.pow(Math.max(0, Math.sin(t * 1.15)), 16) * 0.14;
-    earL.rotation.x = damp(earL.rotation.x, earPitch + earTwitch, 10, safeDt);
-    earL.rotation.z = damp(earL.rotation.z, -earSpread, 10, safeDt);
-    earR.rotation.x = damp(earR.rotation.x, earPitch, 10, safeDt);
-    earR.rotation.z = damp(earR.rotation.z, earSpread, 10, safeDt);
+    const earTwitch = state.action === 'flop' ? 0 : Math.pow(Math.max(0, Math.sin(t * 1.15)), 16) * 0.12;
+    earL.rotation.x = damp(earL.rotation.x, earLPitch + earTwitch, 10, safeDt);
+    earL.rotation.y = damp(earL.rotation.y, earLYaw, 10, safeDt);
+    earL.rotation.z = damp(earL.rotation.z, -earLSpread, 10, safeDt);
+    earR.rotation.x = damp(earR.rotation.x, earRPitch, 10, safeDt);
+    earR.rotation.y = damp(earR.rotation.y, earRYaw, 10, safeDt);
+    earR.rotation.z = damp(earR.rotation.z, earRSpread, 10, safeDt);
 
     state.blinkAmt = damp(state.blinkAmt, blinkTarget, 16, safeDt);
+    state.squintAmt = damp(state.squintAmt, squintTarget, 12, safeDt);
     state.tongueAmt = damp(state.tongueAmt, tongueTarget, 9, safeDt);
 
     const lk = state.action === 'walk' ? 16 : 7.5;
@@ -496,6 +624,8 @@ export function createMaggieSkeleton() {
     legBR.lo.rotation.x = damp(legBR.lo.rotation.x, brKnee, lk, safeDt);
 
     tail1.rotation.x = damp(tail1.rotation.x, tailBasePitch, k, safeDt);
+    tail2.rotation.x = damp(tail2.rotation.x, tail2Pitch, k, safeDt);
+    tail3.rotation.x = damp(tail3.rotation.x, tail3Pitch, k, safeDt);
     tail1.rotation.z = Math.sin(t * tailWagFreq) * tailWagAmp;
     tail2.rotation.z = Math.sin(t * tailWagFreq - 0.55) * tailWagAmp * 0.85;
     tail3.rotation.z = Math.sin(t * tailWagFreq - 1.10) * tailWagAmp * 0.70;

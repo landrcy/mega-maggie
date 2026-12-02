@@ -285,13 +285,15 @@ body {
 .command-dock {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 3px;
   padding: 5px;
   background: var(--glass);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 26px;
   box-shadow: 0 8px 28px rgba(56, 40, 22, 0.10);
 }
 
@@ -303,7 +305,7 @@ body {
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 600;
-  padding: 9px 17px;
+  padding: 8px 14px;
   border-radius: 999px;
   cursor: pointer;
   transition: background-color 0.14s ease, color 0.14s ease, transform 0.12s ease;

@@ -1,8 +1,10 @@
-// Shifting 2D-in-3D Holographic Photo Cloud of Maggie!
-// ~1,800 real, un-stretched, untinted (0% tint) Maggie photographs floating in true 3D depth.
-// Every photo faces the camera cleanly at its true natural aspect ratio (portrait/landscape/square),
-// springs organically between poses (Roam, Walk, Sit, Roll Over, Nap, Scatter), ripples under petting,
-// and lets you click ANY floating Maggie photo to open it in HD.
+// Shifting 2D-in-3D Holographic Photo Cloud of Real Maggie!
+// ~1,900 real, un-stretched, untinted (0% tint) Maggie photographs floating in true 3D depth.
+// Sculpted directly from Maggie's photographs: domed brow, clear stop, sleek tapered wedge snout,
+// broad chocolate-black nose, soulful dark eyes (morphing into crisp horizontal sunbeam squint slits!),
+// unmistakable vertical dark tear streaks, sleek tapered airplane ears, plush short ruff neck,
+// low-slung golden-biscuit blanket torso with bright white chest, dainty white legs with dark paw pads,
+// and plush feathered plume tail.
 
 import * as THREE from 'three';
 
@@ -40,25 +42,26 @@ function mixRGB(c1, c2, t) {
   ];
 }
 
-const BRIGHT_WHITE = [232, 228, 218];
-const CREAM_WHITE  = [216, 208, 194];
-const LIGHT_FAWN   = [198, 176, 144];
-const WARM_FAWN    = [178, 144, 102];
-const ROSY_PINK    = [202, 126, 118];
+// Target coat palette sampled directly from real Maggie photos (used ONLY to select untinted photos!)
+const BRIGHT_WHITE = [238, 234, 226];
+const CREAM_WHITE  = [224, 216, 202];
+const LIGHT_FAWN   = [204, 182, 148];
+const WARM_FAWN    = [182, 148, 106];
+const INNER_PEACH  = [212, 160, 148];
 const TONGUE_PINK  = [206, 114, 114];
-const TEAR_STREAK  = [108, 72, 52];
-const DARK_RIM     = [36, 28, 22];
-const DEEP_DARK    = [14, 12, 11];
-const BELLY_BLUSH  = [196, 154, 136];
+const TEAR_STREAK  = [66, 38, 28];
+const DARK_RIM     = [30, 24, 20];
+const DEEP_DARK    = [12, 10, 10];
+const BELLY_BLUSH  = [208, 176, 160];
 
 function buildMaggieCloudCards(skeleton) {
-  const rand = mulberry32(20261203);
+  const rand = mulberry32(20261205);
   const cards = [];
 
   function addCard({ bone, lx, ly, lz, rgb, priority, size, region, isHalo = false, special = null }) {
     const sAng = rand() * Math.PI * 2;
     const sRad = 1.25 + rand() * 2.15;
-    const sY = 0.25 + rand() * 1.95;
+    const sY = 0.25 + rand() * 1.90;
 
     cards.push({
       bone,
@@ -71,9 +74,9 @@ function buildMaggieCloudCards(skeleton) {
       special,
       phase: rand() * Math.PI * 2,
       freq: 0.65 + rand() * 0.95,
-      driftAmp: isHalo ? 0.034 + rand() * 0.022 : priority <= 1 ? 0.002 : 0.009 + rand() * 0.010,
-      tilt: (rand() - 0.5) * 0.16,
-      springLambda: isHalo ? 2.6 + rand() * 1.8 : priority <= 1 ? 14.0 : 5.0 + rand() * 4.2,
+      driftAmp: isHalo ? 0.032 + rand() * 0.020 : priority <= 1 ? 0.0014 : priority === 2 ? 0.003 : 0.0075 + rand() * 0.008,
+      tilt: (rand() - 0.5) * 0.14,
+      springLambda: isHalo ? 2.6 + rand() * 1.8 : priority <= 1 ? 16.0 : 5.6 + rand() * 4.2,
       scatterPos: new THREE.Vector3(Math.cos(sAng) * sRad, sY, Math.sin(sAng) * sRad),
       wx: 0, wy: 0, wz: 0,
       vx: 0, vy: 0, vz: 0,
@@ -83,7 +86,10 @@ function buildMaggieCloudCards(skeleton) {
     });
   }
 
-  function sampleLoftCloud({ bone, rings, axis = 'z', count, sizeRange, region, colorFn, volumeJitter = 0.014, haloCount = 0, excludeFn = null }) {
+  function sampleLoftCloud({
+    bone, rings, axis = 'z', count, sizeRange, region, colorFn,
+    volumeJitter = 0.012, radialRange = [0.87, 1.06], haloCount = 0, excludeFn = null, sizeFn = null,
+  }) {
     const vCum = [0];
     for (let i = 1; i < rings.length; i++) {
       const a = rings[i - 1], b = rings[i];
@@ -114,7 +120,9 @@ function buildMaggieCloudCards(skeleton) {
       const ct = Math.cos(theta);
       const st = Math.sin(theta);
 
-      const radialScale = isHalo ? 1.18 + rand() * 0.26 : 0.86 + rand() * 0.20;
+      const radialScale = isHalo
+        ? 1.16 + rand() * 0.24
+        : radialRange[0] + rand() * (radialRange[1] - radialRange[0]);
       const offX = ct * rx * radialScale + (rand() - 0.5) * volumeJitter;
       const offY = st * ry * radialScale + (rand() - 0.5) * volumeJitter;
 
@@ -134,12 +142,15 @@ function buildMaggieCloudCards(skeleton) {
       const ny = axis === 'z' ? st : 0;
       const nz = axis === 'z' ? 0 : st;
       const { rgb, priority } = colorFn(lx, ly, lz, ny, nz, v);
-      const size = (sizeRange[0] + rand() * (sizeRange[1] - sizeRange[0])) * (isHalo ? 0.72 : 1.0);
+      const baseSz = sizeFn
+        ? sizeFn(lx, ly, lz, v, rand())
+        : (sizeRange[0] + rand() * (sizeRange[1] - sizeRange[0]));
+      const size = baseSz * (isHalo ? 0.72 : 1.0);
       addCard({ bone, lx, ly, lz, rgb, priority: isHalo ? 5 : priority, size, region, isHalo });
     }
   }
 
-  // ==================== 1. UNMISTAKABLE BIG DARK SOULFUL EYES + SPARKLE CATCHLIGHT ====================
+  // ==================== 1. UNMISTAKABLE SOULFUL DARK EYES + CRISP SUNBEAM SQUINT SLITS ====================
   function addEyeCluster(boneName, signX, region) {
     const golden = Math.PI * (3 - Math.sqrt(5));
     const n = 24;
@@ -149,39 +160,40 @@ function buildMaggieCloudCards(skeleton) {
       const theta = golden * i;
       addCard({
         bone: boneName,
-        lx: Math.cos(theta) * r * 0.043,
-        ly: y * 0.045,
-        lz: Math.sin(theta) * r * 0.036,
+        lx: Math.cos(theta) * r * 0.036,
+        ly: y * 0.035,
+        lz: Math.sin(theta) * r * 0.026 + 0.008,
         rgb: DEEP_DARK,
         priority: 1,
-        size: 0.025 + rand() * 0.005,
+        size: 0.022 + rand() * 0.005,
         region,
+        special: 'eye',
       });
     }
-    // Delicate bright white Maggie photo sparkling right on upper-front eye catchlight!
+    // Delicate bright white sparkle catchlight on upper-front eye (fades away cleanly when squinting/sleeping)
     addCard({
       bone: boneName,
-      lx: signX * 0.010 + 0.008,
-      ly: 0.020,
-      lz: 0.042,
+      lx: signX * 0.009 + 0.007,
+      ly: 0.015,
+      lz: 0.038,
       rgb: BRIGHT_WHITE,
       priority: 0,
-      size: 0.018,
+      size: 0.014,
       region,
       special: 'catchlight',
     });
-    // Creamy eyelid cards that drift cleanly over eyes when blinking or napping
+    // Creamy eyelid cards ONLY for full blinks & peaceful closed-eye Side Flop naps (NEVER hides squint slits!)
     const lidBone = signX > 0 ? 'lidL' : 'lidR';
     for (let i = 0; i < 8; i++) {
       const u = (i / 7) * 2 - 1;
       addCard({
         bone: lidBone,
-        lx: u * 0.038,
-        ly: 0.024 - Math.abs(u) * 0.012,
-        lz: 0.042 - Math.abs(u) * 0.008,
-        rgb: CREAM_WHITE,
+        lx: u * 0.036,
+        ly: 0.018 - Math.abs(u) * 0.008,
+        lz: 0.036 - Math.abs(u) * 0.006,
+        rgb: BRIGHT_WHITE,
         priority: 3,
-        size: 0.026,
+        size: 0.024,
         region,
         special: 'lid',
       });
@@ -190,7 +202,7 @@ function buildMaggieCloudCards(skeleton) {
   addEyeCluster('eyeL', 1, 'Left Eye');
   addEyeCluster('eyeR', -1, 'Right Eye');
 
-  // ==================== 2. UNMISTAKABLE JET-DARK LEATHER NOSE ====================
+  // ==================== 2. BROAD DARK CHOCOLATE-BLACK BUTTON NOSE (image_2.png, image_5.png) ====================
   {
     const golden = Math.PI * (3 - Math.sqrt(5));
     const n = 26;
@@ -200,12 +212,12 @@ function buildMaggieCloudCards(skeleton) {
       const theta = golden * i;
       addCard({
         bone: 'nose',
-        lx: Math.cos(theta) * r * 0.049,
-        ly: y * 0.036,
-        lz: Math.sin(theta) * r * 0.032,
+        lx: Math.cos(theta) * r * 0.042,
+        ly: y * 0.029,
+        lz: Math.sin(theta) * r * 0.024,
         rgb: DEEP_DARK,
         priority: 1,
-        size: 0.026 + rand() * 0.005,
+        size: 0.023 + rand() * 0.004,
         region: 'Nose',
       });
     }
@@ -216,103 +228,128 @@ function buildMaggieCloudCards(skeleton) {
     const f = i / 11;
     addCard({
       bone: 'tongue',
-      lx: ((i % 3) - 1) * 0.016 * (1 - f * 0.35),
-      ly: -0.008 - f * 0.036,
-      lz: f * 0.11,
+      lx: ((i % 3) - 1) * 0.014 * (1 - f * 0.35),
+      ly: -0.006 - f * 0.032,
+      lz: f * 0.090,
       rgb: TONGUE_PINK,
       priority: 2,
-      size: 0.026,
+      size: 0.023,
       region: 'Happy Tongue',
       special: 'tongue',
     });
   }
 
-  // ==================== 4. LUMINOUS CREAMY-WHITE FACE, CHEEKS, TEAR STREAKS & SLENDER SNOUT ====================
-  // Strictly clears orbital buffer around eyes & nose so eyes/nose NEVER get hidden behind big cheek cards!
+  // ==================== 4. LUMINOUS WHITE MAGGIE FACE, DOMED FOREHEAD, CLEAR STOP & SLEEK WEDGE SNOUT ====================
+  // Tightly packed bright-white face cards with smaller crisp cards on the snout so image_5.png's exact stop & taper shine!
   sampleLoftCloud({
     bone: 'head',
     axis: 'z',
-    count: 340,
-    haloCount: 16,
-    sizeRange: [0.036, 0.049],
-    volumeJitter: 0.008,
+    count: 425,
+    haloCount: 12,
+    sizeRange: [0.026, 0.042],
+    sizeFn: (x, y, z, v, r) => {
+      // Crisp smaller cards on the tapered snout (z > 0.09) so the snout never looks bloated/boxy!
+      const snoutT = Math.max(0, Math.min(1, (z - 0.07) / 0.16));
+      const lo = 0.034 - snoutT * 0.010;
+      const hi = 0.044 - snoutT * 0.012;
+      return lo + r * (hi - lo);
+    },
+    volumeJitter: 0.0045,
+    radialRange: [0.93, 1.04],
     region: 'Face & Snout',
     excludeFn: (x, y, z) => {
       const absX = Math.abs(x);
-      if (Math.hypot(absX - 0.088, y - 0.078, z - 0.132) < 0.068) return true;
-      if (Math.hypot(x, y - 0.026, z - 0.328) < 0.056) return true;
+      // Generous clear orbital pocket so ZERO white cards float in front of Maggie's dark eyes or button nose
+      if (Math.hypot(absX - 0.078, y - 0.082, z - 0.118) < 0.062) return true;
+      if (Math.hypot(x, y - 0.026, z - 0.268) < 0.048) return true;
       return false;
     },
+    // Exact 90° profile measured from image_5.png: smooth rounded forehead dome -> clear brow stop -> sleek tapered wedge snout!
     rings: [
-      { z: -0.16, y: 0.056, rx: 0.125, ry: 0.122 },
-      { z: -0.06, y: 0.072, rx: 0.174, ry: 0.164 },
-      { z:  0.03, y: 0.068, rx: 0.178, ry: 0.162 },
-      { z:  0.10, y: 0.050, rx: 0.148, ry: 0.132 },
-      { z:  0.15, y: 0.030, rx: 0.112, ry: 0.095 },
-      { z:  0.22, y: 0.018, rx: 0.082, ry: 0.072 },
-      { z:  0.29, y: 0.016, rx: 0.055, ry: 0.050 },
+      { z: -0.155, y: 0.068, rx: 0.126, ry: 0.122 },
+      { z: -0.065, y: 0.086, rx: 0.168, ry: 0.156 },
+      { z:  0.020, y: 0.080, rx: 0.166, ry: 0.150 },
+      { z:  0.084, y: 0.056, rx: 0.132, ry: 0.112 },
+      { z:  0.126, y: 0.024, rx: 0.092, ry: 0.068 },
+      { z:  0.186, y: 0.016, rx: 0.068, ry: 0.052 },
+      { z:  0.240, y: 0.014, rx: 0.048, ry: 0.040 },
     ],
     colorFn: (x, y, z) => {
       const absX = Math.abs(x);
-      // Delicate dark rim right around eye edge
-      const dEye = Math.hypot(absX - 0.088, y - 0.078, z - 0.132);
-      if (dEye < 0.079) return { rgb: DARK_RIM, priority: 2 };
-      // Subtle dark mouth line along lower snout
-      if (z > 0.17 && z < 0.285 && y < -0.024 && y > -0.050 && absX > 0.014) {
+      // Crisp dark lash rim encircling Maggie's eyes
+      const dEye = Math.hypot(absX - 0.078, y - 0.082, z - 0.118);
+      if (dEye < 0.070) return { rgb: DARK_RIM, priority: 2 };
+      // Subtle dark chin/lip shadow directly under her white whisker pad (image_2.png)
+      if (z > 0.155 && z < 0.242 && y < -0.016 && y > -0.036 && absX < 0.046) {
         return { rgb: DARK_RIM, priority: 2 };
       }
-      const backWarm = Math.max(0, Math.min(1, (-z + 0.01) / 0.18)) * Math.max(0, Math.min(1, (y + 0.01) / 0.15));
-      const frontBright = Math.max(0, Math.min(1, (z - 0.02) / 0.18));
-      let rgb = mixRGB(CREAM_WHITE, WARM_FAWN, backWarm * 0.78);
-      rgb = mixRGB(rgb, BRIGHT_WHITE, frontBright * 0.65);
+      // Subtle warm golden-cream at the very back crown; bright pure luminous white across her whole face, forehead & snout!
+      const backWarm = Math.max(0, Math.min(1, (-z - 0.04) / 0.14)) * Math.max(0, Math.min(1, (y + 0.01) / 0.15));
+      const rgb = mixRGB(BRIGHT_WHITE, LIGHT_FAWN, backWarm * 0.65);
       return { rgb, priority: 3 };
     },
   });
 
-  // Iconic warm amber-brown tear streaks curving down from inner eye corners
+  // Crisp bright-white forehead & snout bridge between Maggie's eyes so her brow never shows a center pinhole
+  for (let k = 0; k < 12; k++) {
+    const f = k / 11;
+    addCard({
+      bone: 'head',
+      lx: ((k % 3) - 1) * 0.014,
+      ly: 0.140 - f * 0.105,
+      lz: 0.118 + f * 0.095,
+      rgb: BRIGHT_WHITE,
+      priority: 3,
+      size: 0.030 - f * 0.005,
+      region: 'Face & Snout',
+    });
+  }
+
+  // UNMISTAKABLE VERTICAL DARK RUSSET-BROWN TEAR STREAKS sitting cleanly proud of her bright white face (image_2..5!)
   for (const signX of [1, -1]) {
-    for (let k = 0; k < 5; k++) {
-      const f = k / 4;
+    for (let k = 0; k < 8; k++) {
+      const f = k / 7;
       addCard({
         bone: 'head',
-        lx: signX * (0.060 - f * 0.010),
-        ly: 0.038 - f * 0.044,
-        lz: 0.156 + f * 0.034,
+        lx: signX * (0.056 - f * 0.012),
+        ly: 0.054 - f * 0.068,
+        lz: 0.146 + f * 0.034,
         rgb: TEAR_STREAK,
         priority: 2,
-        size: 0.026,
-        region: 'Face & Snout',
+        size: 0.020 + (1 - f) * 0.003,
+        region: 'Tear Streak',
       });
     }
   }
 
-  // ==================== 5. ICONIC GIANT V-SHAPED RADAR EARS (ROSY PINK INNER + CREAM RIM + FAWN OUTER) ====================
-  function addRadarEarCloud(boneName, mirrorX, region) {
-    const height = 0.39;
-    const baseW = 0.21;
-    const count = 136;
+  // ==================== 5. SLEEK TAPERED TRIANGULAR MAGGIE AIRPLANE EARS (image_2..5!) ====================
+  // Card size tapers smoothly toward the tip (0.034 -> 0.020) so the ear reads as a crisp sleek triangle, never a blocky rectangle!
+  function addAirplaneEarCloud(boneName, mirrorX, region) {
+    const height = 0.275;
+    const baseW = 0.168;
+    const count = 104;
     for (let k = 0; k < count; k++) {
       const v = 1 - Math.sqrt(1 - (k + 0.5) / count);
-      const rootBlend = v < 0.16 ? 0.66 + 0.34 * Math.sin((v / 0.16) * Math.PI * 0.5) : 1.0;
-      const taper = Math.sin(Math.pow(1 - Math.max(0, (v - 0.08) / 0.92), 0.78) * Math.PI * 0.56);
-      const hw = (baseW * 0.5) * rootBlend * Math.max(0.11, taper);
+      const rootBlend = v < 0.16 ? 0.76 + 0.24 * Math.sin((v / 0.16) * Math.PI * 0.5) : 1.0;
+      const taper = Math.sin(Math.pow(1 - Math.max(0, (v - 0.05) / 0.95), 0.80) * Math.PI * 0.54);
+      const hw = (baseW * 0.5) * rootBlend * Math.max(0.055, taper);
 
       const s = rand() * 2 - 1;
       const isInner = k % 2 === 0;
-      const lx = mirrorX * (0.012 * Math.sin(v * Math.PI) + 0.012 * v * v) + s * hw;
-      const ly = v * height - 0.025;
-      const cup = (1 - s * s) * Math.sin(v * Math.PI * 0.92);
-      const lz = -0.022 * v * v - 0.026 * cup + (isInner ? 0.016 : -0.018) + (rand() - 0.5) * 0.006;
+      const lx = mirrorX * (0.008 * Math.sin(v * Math.PI) + 0.008 * v * v) + s * hw;
+      const ly = v * height - 0.020;
+      const cup = (1 - s * s) * Math.sin(v * Math.PI * 0.90);
+      const lz = -0.018 * v * v - 0.020 * cup + (isInner ? 0.013 : -0.015) + (rand() - 0.5) * 0.004;
 
       let rgb, priority;
       if (isInner) {
         const edgeDist = 1 - Math.abs(s);
-        const pinkMask = Math.min(1, Math.max(0, (edgeDist - 0.22) / 0.36)) * Math.sin(Math.min(1, v * 1.15) * Math.PI * 0.90);
-        rgb = mixRGB(BRIGHT_WHITE, ROSY_PINK, pinkMask);
-        priority = pinkMask > 0.32 ? 2 : 3;
+        const peachMask = Math.min(1, Math.max(0, (edgeDist - 0.28) / 0.40)) * Math.sin(Math.min(1, v * 1.1) * Math.PI * 0.85);
+        rgb = mixRGB(BRIGHT_WHITE, INNER_PEACH, peachMask * 0.88);
+        priority = peachMask > 0.35 ? 2 : 3;
       } else {
-        rgb = mixRGB(LIGHT_FAWN, WARM_FAWN, Math.min(1, v * 1.1));
-        priority = 3;
+        rgb = mixRGB(LIGHT_FAWN, WARM_FAWN, Math.min(1, 0.25 + v * 0.85));
+        priority = 4;
       }
 
       addCard({
@@ -320,118 +357,147 @@ function buildMaggieCloudCards(skeleton) {
         lx, ly, lz,
         rgb,
         priority,
-        size: 0.039 + rand() * 0.014,
+        size: (0.035 - v * 0.015) + rand() * 0.006,
         region,
       });
     }
   }
-  addRadarEarCloud('earL', 1, 'Left Radar Ear');
-  addRadarEarCloud('earR', -1, 'Right Radar Ear');
+  addAirplaneEarCloud('earL', 1, 'Left Airplane Ear');
+  addAirplaneEarCloud('earR', -1, 'Right Airplane Ear');
 
-  // ==================== 6. NECK & TORSO (AIRY FLOATING HOLOGRAM CLOUD) ====================
+  // ==================== 6. SHORT PLUSH WHITE RUFF NECK & LOW-SLUNG GOLDEN-BLANKET TORSO ====================
   sampleLoftCloud({
     bone: 'neck',
     axis: 'y',
-    count: 96,
-    haloCount: 6,
-    sizeRange: [0.048, 0.064],
-    volumeJitter: 0.014,
-    region: 'Neck & Ruff',
+    count: 108,
+    haloCount: 5,
+    sizeRange: [0.044, 0.058],
+    volumeJitter: 0.011,
+    region: 'Plush Chest Ruff',
     rings: [
-      { y: -0.09, z: -0.02, rx: 0.144, ry: 0.156 },
-      { y:  0.02, z:  0.03, rx: 0.126, ry: 0.138 },
-      { y:  0.14, z:  0.08, rx: 0.114, ry: 0.124 },
-      { y:  0.24, z:  0.11, rx: 0.106, ry: 0.114 },
+      { y: -0.08, z: -0.01, rx: 0.168, ry: 0.180 },
+      { y:  0.01, z:  0.03, rx: 0.152, ry: 0.160 },
+      { y:  0.10, z:  0.08, rx: 0.136, ry: 0.142 },
+      { y:  0.17, z:  0.11, rx: 0.122, ry: 0.126 },
     ],
     colorFn: (x, y, z, ny, nz) => {
-      const backMask = Math.max(0, Math.min(1, (-nz + 0.15) * 0.85));
-      return { rgb: mixRGB(BRIGHT_WHITE, WARM_FAWN, backMask * 0.82), priority: 4 };
+      const backMask = Math.max(0, Math.min(1, (-nz + 0.10) * 0.88));
+      return {
+        rgb: mixRGB(BRIGHT_WHITE, WARM_FAWN, backMask * 0.85),
+        priority: backMask < 0.28 ? 3 : 4,
+      };
     },
   });
 
+  // Real Maggie's longer, fuller, sturdy torso (image.png, image_3.png, image_4.png, #39):
+  // Broad bright-white pigeon chest -> warm golden-biscuit blanket covering back & flanks -> gentle waist tuck -> muscular rump!
   sampleLoftCloud({
     bone: 'body',
     axis: 'z',
-    count: 420,
-    haloCount: 30,
-    sizeRange: [0.056, 0.076],
-    volumeJitter: 0.020,
-    region: 'Torso & Coat',
+    count: 460,
+    haloCount: 24,
+    sizeRange: [0.052, 0.072],
+    volumeJitter: 0.017,
+    region: 'Torso & Golden Coat',
     rings: [
-      { z: -0.44, y: 0.03, rx: 0.118, ry: 0.128 },
-      { z: -0.32, y: 0.03, rx: 0.164, ry: 0.164 },
-      { z: -0.16, y: 0.04, rx: 0.140, ry: 0.142 },
-      { z:  0.02, y: 0.02, rx: 0.162, ry: 0.174 },
-      { z:  0.18, y: 0.00, rx: 0.174, ry: 0.204 },
-      { z:  0.34, y: 0.02, rx: 0.150, ry: 0.172 },
-      { z:  0.41, y: 0.05, rx: 0.105, ry: 0.114 },
+      { z: -0.49, y: 0.025, rx: 0.128, ry: 0.130 },
+      { z: -0.35, y: 0.028, rx: 0.186, ry: 0.174 },
+      { z: -0.17, y: 0.042, rx: 0.162, ry: 0.152 },
+      { z:  0.04, y: 0.016, rx: 0.188, ry: 0.190 },
+      { z:  0.24, y: -0.005, rx: 0.196, ry: 0.210 },
+      { z:  0.39, y: 0.018, rx: 0.162, ry: 0.176 },
+      { z:  0.46, y: 0.045, rx: 0.116, ry: 0.120 },
     ],
     colorFn: (x, y, z, ny) => {
-      if (ny < -0.45 && z < 0.14 && z > -0.34) {
-        return { rgb: mixRGB(CREAM_WHITE, BELLY_BLUSH, 0.72), priority: 4 };
+      // Soft creamy-blush belly underneath (visible during Roll Over!)
+      if (ny < -0.52 && z < 0.16 && z > -0.36) {
+        return { rgb: mixRGB(CREAM_WHITE, BELLY_BLUSH, 0.65), priority: 4 };
       }
-      const dorsalMask = Math.max(0, Math.min(1, (ny + 0.12) / 0.88)) * Math.max(0, Math.min(1, (0.26 - z) / 0.34));
+      // Broad toasted golden-biscuit blanket covering her whole upper back AND upper-to-mid sides/flanks (image_4.png!)
+      const flankMask = Math.max(0, Math.min(1, (ny + 0.34) / 0.86)) * Math.max(0, Math.min(1, (0.30 - z) / 0.36));
       const chestBright = Math.max(0, Math.min(1, (z - 0.18) / 0.22));
-      let rgb = mixRGB(CREAM_WHITE, WARM_FAWN, dorsalMask * 0.92);
-      rgb = mixRGB(rgb, BRIGHT_WHITE, chestBright * 0.55);
-      return { rgb, priority: 4 };
+      let rgb = mixRGB(CREAM_WHITE, WARM_FAWN, flankMask * 0.94);
+      rgb = mixRGB(rgb, BRIGHT_WHITE, chestBright * 0.78);
+      return { rgb, priority: chestBright > 0.65 && ny < 0.25 ? 3 : 4 };
     },
   });
 
-  // ==================== 7. FOUR SLENDER ARTICULATED LEGS & PAWS ====================
+  // ==================== 7. FOUR DAINTY SLENDER LEGS + MUSCULAR THIGHS + CRISP DARK PAW PADS ====================
   function addLegCloud(prefix, isBack, sideName) {
     sampleLoftCloud({
       bone: `${prefix}_up`,
       axis: 'y',
-      count: isBack ? 56 : 48,
-      haloCount: 3,
-      sizeRange: [0.044, 0.058],
-      volumeJitter: 0.011,
+      count: isBack ? 60 : 42,
+      haloCount: 2,
+      sizeRange: [0.038, 0.052],
+      volumeJitter: 0.009,
       region: `${sideName} Leg`,
       rings: isBack
         ? [
-            { y:  0.05, z: 0.01, rx: 0.078, ry: 0.100 },
-            { y: -0.09, z: 0.02, rx: 0.068, ry: 0.084 },
-            { y: -0.26, z: -0.01, rx: 0.044, ry: 0.048 },
+            { y:  0.04, z:  0.015, rx: 0.088, ry: 0.116 },
+            { y: -0.08, z:  0.015, rx: 0.072, ry: 0.092 },
+            { y: -0.21, z: -0.012, rx: 0.040, ry: 0.046 },
           ]
         : [
-            { y:  0.04, z: 0.00, rx: 0.066, ry: 0.074 },
-            { y: -0.10, z: 0.00, rx: 0.056, ry: 0.060 },
-            { y: -0.26, z: -0.005, rx: 0.042, ry: 0.044 },
+            { y:  0.04, z:  0.00, rx: 0.066, ry: 0.074 },
+            { y: -0.08, z:  0.00, rx: 0.050, ry: 0.056 },
+            { y: -0.195, z: -0.005, rx: 0.035, ry: 0.038 },
           ],
-      colorFn: (x, y, z, ny, nz, v) => ({ rgb: mixRGB(LIGHT_FAWN, CREAM_WHITE, v * 0.78), priority: 4 }),
+      colorFn: (x, y, z, ny, nz, v) => ({
+        rgb: mixRGB(isBack ? WARM_FAWN : LIGHT_FAWN, BRIGHT_WHITE, isBack ? v * 0.82 : 0.32 + v * 0.68),
+        priority: 4,
+      }),
     });
 
+    // Sleek, dainty lower legs (smaller card sizes so ankles look genuinely slender like image_2.png & image_3.png!)
     sampleLoftCloud({
       bone: `${prefix}_lo`,
       axis: 'y',
-      count: 42,
-      haloCount: 2,
-      sizeRange: [0.036, 0.048],
-      volumeJitter: 0.009,
+      count: 38,
+      haloCount: 1,
+      sizeRange: [0.025, 0.035],
+      volumeJitter: 0.006,
       region: `${sideName} Leg`,
       rings: [
-        { y:  0.01, z: 0.00, rx: 0.040, ry: 0.044 },
-        { y: -0.13, z: isBack ? -0.010 : 0.004, rx: 0.036, ry: 0.038 },
-        { y: -0.27, z: 0.008, rx: 0.032, ry: 0.034 },
+        { y:  0.01, z: 0.00, rx: 0.034, ry: 0.038 },
+        { y: isBack ? -0.11 : -0.10, z: isBack ? -0.008 : 0.003, rx: 0.028, ry: 0.031 },
+        { y: isBack ? -0.215 : -0.20, z: 0.008, rx: 0.024, ry: 0.026 },
       ],
       colorFn: () => ({ rgb: BRIGHT_WHITE, priority: 4 }),
     });
 
+    // Dainty oval white paws with unmistakable DARK BLACK PAW PADS underneath (image.png!) & tiny dark front claws
     const pawBone = prefix.replace('leg', 'paw');
-    for (let i = 0; i < 16; i++) {
-      const ang = (i / 16) * Math.PI * 2;
-      const under = i < 4;
-      addCard({
-        bone: pawBone,
-        lx: Math.cos(ang) * 0.036 * (under ? 0.6 : 1),
-        ly: under ? -0.024 : (rand() - 0.35) * 0.030,
-        lz: Math.sin(ang) * 0.050 * (under ? 0.6 : 1),
-        rgb: under ? DARK_RIM : BRIGHT_WHITE,
-        priority: under ? 3 : 4,
-        size: 0.034 + rand() * 0.010,
-        region: `${sideName} Paw`,
-      });
+    for (let i = 0; i < 18; i++) {
+      const ang = (i / 18) * Math.PI * 2;
+      const isPad = i < 6;
+      const isClaw = i >= 6 && i < 9;
+      let lx, ly, lz, rgb, priority, sz;
+      if (isPad) {
+        const pa = (i / 6) * Math.PI * 2;
+        lx = Math.cos(pa) * 0.020;
+        ly = -0.022;
+        lz = Math.sin(pa) * 0.030 + 0.005;
+        rgb = DEEP_DARK;
+        priority = 2;
+        sz = 0.022 + rand() * 0.005;
+      } else if (isClaw) {
+        const ci = i - 7;
+        lx = ci * 0.016;
+        ly = -0.012;
+        lz = 0.048;
+        rgb = DARK_RIM;
+        priority = 2;
+        sz = 0.018;
+      } else {
+        lx = Math.cos(ang) * 0.032;
+        ly = (rand() - 0.25) * 0.022;
+        lz = Math.sin(ang) * 0.044;
+        rgb = BRIGHT_WHITE;
+        priority = 4;
+        sz = 0.027 + rand() * 0.007;
+      }
+      addCard({ bone: pawBone, lx, ly, lz, rgb, priority, size: sz, region: `${sideName} Paw` });
     }
   }
   addLegCloud('legFL', false, 'Front Left');
@@ -439,26 +505,29 @@ function buildMaggieCloudCards(skeleton) {
   addLegCloud('legBL', true, 'Back Left');
   addLegCloud('legBR', true, 'Back Right');
 
-  // ==================== 8. WAGGING SICKLE TAIL ====================
+  // ==================== 8. PLUSH BUSHY FEATHERED PLUME TAIL (image.png, image_3.png, image_4.png!) ====================
   const tailDefs = [
-    ['tail1', 28, [0.044, 0.034], 0.25],
-    ['tail2', 24, [0.034, 0.023], 0.55],
-    ['tail3', 20, [0.022, 0.011], 0.90],
+    ['tail1', 36, [0.060, 0.052], [0.072, 0.066], 0.25],
+    ['tail2', 34, [0.052, 0.042], [0.068, 0.056], 0.52],
+    ['tail3', 28, [0.040, 0.018], [0.050, 0.024], 0.85],
   ];
-  for (const [bName, cnt, [r0, r1], tipW] of tailDefs) {
+  for (const [bName, cnt, [rx0, rx1], [ry0, ry1], tipW] of tailDefs) {
     sampleLoftCloud({
       bone: bName,
       axis: 'y',
       count: cnt,
       haloCount: 2,
-      sizeRange: [0.036, 0.048],
-      volumeJitter: 0.008,
-      region: 'Wagging Tail',
+      sizeRange: [0.038, 0.052],
+      volumeJitter: 0.009,
+      region: 'Fluffy Plume Tail',
       rings: [
-        { y: -0.01, z: 0.00, rx: r0, ry: r0 },
-        { y:  0.15, z: bName === 'tail1' ? -0.03 : 0.03, rx: r1, ry: r1 },
+        { y: -0.01, z: 0.00, rx: rx0, ry: ry0 },
+        { y:  0.145, z: bName === 'tail1' ? -0.022 : 0.022, rx: rx1, ry: ry1 },
       ],
-      colorFn: () => ({ rgb: mixRGB(WARM_FAWN, BRIGHT_WHITE, tipW), priority: 4 }),
+      colorFn: (x, y, z, ny, nz) => {
+        const creamFeather = Math.max(0, Math.min(1, nz * 0.5 + 0.5)) * 0.55 + tipW * 0.45;
+        return { rgb: mixRGB(WARM_FAWN, BRIGHT_WHITE, creamFeather), priority: 4 };
+      },
     });
   }
 
@@ -507,13 +576,15 @@ function assignPhotosToCloud(cards, skeleton, photosMeta) {
   for (let oi = 0; oi < order.length; oi++) {
     const item = order[oi];
     const { idx, priority, tL, tA, tB, wx, wy, wz } = item;
-    const minDist = priority <= 1 ? 0.075 : priority === 2 ? 0.22 : 0.46;
+    // Spatial anti-duplicate distance keeps neighbors unique while preserving luminous white-face vs dark-feature contrast!
+    const minDist = priority <= 1 ? 0.065 : priority === 2 ? 0.16 : priority === 3 ? 0.22 : 0.42;
     const minDistSq = minDist * minDist;
 
-    const wL = priority <= 1 ? 2.8 : priority === 2 ? 1.8 : 1.55;
-    // Keep face & eyes super color-faithful while body/halo sweeps in nearly all 950 unique Maggie photos!
-    const uniqueBonus = priority <= 1 ? 0.0 : priority === 2 ? 2.2 : priority === 3 ? 3.8 : 7.5;
-    const reuseStep = priority <= 1 ? 2.8 : priority === 2 ? 6.0 : priority === 3 ? 10.5 : 15.0;
+    const wL = priority <= 1 ? 3.2 : priority === 2 ? 2.4 : priority === 3 ? 2.6 : 1.55;
+    // Face (p=3) strongly favors our brightest clean Maggie photos (L>=62) so eyes, nose & tear streaks pop with 0% tint!
+    // Body/legs/tail/halo (p=4..5) sweep in ~920+ unique Maggie photos across her whole silhouette!
+    const uniqueBonus = priority <= 1 ? 0.0 : priority === 2 ? 1.2 : priority === 3 ? 1.6 : 9.2;
+    const reuseStep = priority <= 1 ? 2.2 : priority === 2 ? 3.2 : priority === 3 ? 3.4 : 16.5;
 
     let bestPhoto = 0;
     let bestScore = Infinity;
@@ -526,17 +597,23 @@ function assignPhotosToCloud(cards, skeleton, photosMeta) {
       const rawErr = Math.sqrt(wL * dL * dL + dA * dA + dB * dB);
 
       let guard = 0;
-      if (priority === 1 && pL[p] > 32) guard += (pL[p] - 32) * 4.5;
-      if (priority === 3 && tL > 72 && pL[p] < 60) guard += (60 - pL[p]) * 2.8;
-      if (priority >= 4 && tL > 72 && pL[p] < 54) guard += (54 - pL[p]) * 2.0;
+      // Pitch-dark eyes & nose (L <= 28)
+      if (priority === 1 && pL[p] > 28) guard += (pL[p] - 28) * 6.0;
+      // Crisp dark tear streaks, lash rims & paw pads (L <= 42)
+      if (priority === 2 && tL < 45 && pL[p] > 42) guard += (pL[p] - 42) * 5.0;
+      // Luminous bright creamy-white face, snout & chest ruff (L >= 63, low clutter)
+      if (priority === 3 && tL > 76 && pL[p] < 63) guard += (63 - pL[p]) * 6.5;
+      // Clean white lower legs/paws vs warm golden-biscuit blanket
+      if (priority >= 4 && tL > 86 && pL[p] < 57) guard += (57 - pL[p]) * 2.2;
 
-      let score = rawErr + guard + pChromaBad[p] + pStd[p] * (priority <= 1 ? 0.03 : 0.09);
+      const stdW = priority <= 1 ? 0.03 : priority === 3 ? 0.16 : 0.07;
+      let score = rawErr + guard + pChromaBad[p] + pStd[p] * stdW;
 
       const cnt = usedCount[p];
       if (cnt === 0) {
         score -= uniqueBonus;
       } else {
-        score += reuseStep * cnt * (cnt > 2 ? 1.55 : 1.0);
+        score += reuseStep * cnt * (cnt > 2 ? 1.45 : 1.0);
         const pts = usedPos[p];
         let nearestSq = Infinity;
         for (let k = 0; k < pts.length; k += 3) {
@@ -618,7 +695,6 @@ void main() {
   vec3 worldPos = aCardPos + camRight * rotLocal.x + camUp * rotLocal.y + camFwd * (vIsHover * 0.045);
   vec4 mvPos = viewMatrix * vec4(worldPos, 1.0);
   vec4 centerMv = viewMatrix * vec4(uCloudCenter, 1.0);
-  // Relative depth across Maggie's hologram (+1 = closest front cards, -1 = far back cards)
   vDepthRel = clamp((centerMv.z - mvPos.z) / -0.55, -1.0, 1.0);
   gl_Position = projectionMatrix * mvPos;
 }
@@ -673,7 +749,6 @@ void main() {
   if (vIsHover > 0.5 && edgeDist < 0.055) {
     color = mix(color, vec3(1.0, 0.97, 0.90), 0.92);
   } else if (edgeDist < 0.016) {
-    // Whisper-thin neutral edge definition so overlapping 2D photographs read clearly as crisp layered prints
     color *= 0.90;
   }
 
@@ -734,7 +809,7 @@ export function createMaggieHologramCloud(skeleton, photosMeta, atlases) {
     uAtlas3: { value: atlases[3] },
     uHoverIdx: { value: -1 },
     uSizeMul: { value: 1.0 },
-    uCloudCenter: { value: new THREE.Vector3(0, 0.72, 0.05) },
+    uCloudCenter: { value: new THREE.Vector3(0, 0.56, 0.05) },
   };
 
   const material = new THREE.ShaderMaterial({
@@ -777,6 +852,7 @@ export function createMaggieHologramCloud(skeleton, photosMeta, atlases) {
     const t = skeleton.state.time;
     const isScattered = skeleton.state.scattered;
     const blinkAmt = skeleton.state.blinkAmt;
+    const squintAmt = skeleton.state.squintAmt;
     const tongueAmt = skeleton.state.tongueAmt;
     const air = settings.airiness;
     const bones = skeleton.bones;
@@ -785,7 +861,8 @@ export function createMaggieHologramCloud(skeleton, photosMeta, atlases) {
 
     for (let i = 0; i < count; i++) {
       const c = cards[i];
-      let visScale = 1.0;
+      let visW = 1.0;
+      let visH = 1.0;
 
       if (isScattered) {
         const orbitAng = t * 0.22 + c.phase * 0.5;
@@ -798,14 +875,32 @@ export function createMaggieHologramCloud(skeleton, photosMeta, atlases) {
         );
       } else {
         const boneObj = bones[c.bone];
+        let lx = c.lx;
         let ly = c.ly;
-        if (c.special === 'lid') {
-          visScale = Math.max(0.001, blinkAmt);
-          ly = c.ly + (1 - blinkAmt) * 0.032;
+        let lz = c.lz;
+
+        if (c.special === 'eye') {
+          // Iconic sunbeam squint (image_2.png): bold, unmistakable dark horizontal slits!
+          ly = c.ly * (1 - squintAmt * 0.78);
+          lx = c.lx * (1 + squintAmt * 0.42);
+          lz = c.lz + squintAmt * 0.012;
+          visW = 1 + squintAmt * 0.14;
+          visH = 1 - squintAmt * 0.30;
+        } else if (c.special === 'catchlight') {
+          const hide = Math.max(blinkAmt, squintAmt);
+          visW = Math.max(0.001, 1 - hide);
+          visH = visW;
+        } else if (c.special === 'lid') {
+          // Lid ONLY closes on actual blinks & peaceful sleeping Side Flop — NEVER hides squint slits!
+          visW = Math.max(0.001, blinkAmt);
+          visH = Math.max(0.001, blinkAmt);
+          ly = c.ly + (1 - blinkAmt) * 0.026;
         } else if (c.special === 'tongue') {
-          visScale = Math.max(0.001, tongueAmt);
+          visW = Math.max(0.001, tongueAmt);
+          visH = visW;
         }
-        tmpTgt.set(c.lx, ly, c.lz).applyMatrix4(boneObj.matrixWorld);
+
+        tmpTgt.set(lx, ly, lz).applyMatrix4(boneObj.matrixWorld);
 
         const drift = c.driftAmp * air;
         tmpTgt.x += Math.sin(t * c.freq + c.phase) * drift;
@@ -826,15 +921,15 @@ export function createMaggieHologramCloud(skeleton, photosMeta, atlases) {
       c.wy += (tmpTgt.y - c.wy) * pull;
       c.wz += (tmpTgt.z - c.wz) * pull;
 
-      if (c.wy < 0.025) c.wy = 0.025;
+      if (c.wy < 0.022) c.wy = 0.022;
 
       posArr[i * 3] = c.wx;
       posArr[i * 3 + 1] = c.wy;
       posArr[i * 3 + 2] = c.wz;
 
-      if (c.special === 'lid' || c.special === 'tongue') {
-        sizeArr[i * 2] = c.cardW * visScale;
-        sizeArr[i * 2 + 1] = c.cardH * visScale;
+      if (c.special) {
+        sizeArr[i * 2] = c.cardW * visW;
+        sizeArr[i * 2 + 1] = c.cardH * visH;
       }
     }
 

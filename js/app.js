@@ -47,12 +47,12 @@ async function init() {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.03, 45);
-  camera.position.set(2.12, 1.18, 2.02);
+  camera.position.set(1.94, 0.98, 1.86);
 
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   controls.dampingFactor = 0.065;
-  controls.target.set(0, 0.66, 0.04);
+  controls.target.set(0, 0.50, 0.04);
   controls.minDistance = 0.18; // lets you fly RIGHT INSIDE the floating photo cloud!
   controls.maxDistance = 6.8;
   controls.maxPolarAngle = Math.PI * 0.492;
@@ -133,20 +133,20 @@ async function init() {
     const right = new THREE.Vector3(fwd.z, 0, -fwd.x);
 
     if (preset === 'full') {
-      const target = new THREE.Vector3(bodyPos.x, 0.65, bodyPos.z);
-      const pos = target.clone().addScaledVector(fwd, 2.50).addScaledVector(right, 1.48);
-      pos.y = 1.28;
+      const target = new THREE.Vector3(bodyPos.x, 0.50, bodyPos.z);
+      const pos = target.clone().addScaledVector(fwd, 2.24).addScaledVector(right, 1.38);
+      pos.y = 1.04;
       startCameraTween(pos, target);
     } else if (preset === 'face') {
-      const target = headPos.clone().add(new THREE.Vector3(0, 0.08, 0)).addScaledVector(fwd, 0.08);
-      const pos = target.clone().addScaledVector(fwd, 1.12).addScaledVector(right, 0.25);
-      pos.y = target.y + 0.08;
+      const target = headPos.clone().add(new THREE.Vector3(0, 0.05, 0)).addScaledVector(fwd, 0.06);
+      const pos = target.clone().addScaledVector(fwd, 1.02).addScaledVector(right, 0.22);
+      pos.y = target.y + 0.06;
       startCameraTween(pos, target);
     } else if (preset === 'closeup') {
       if (maggie.state.action === 'walk') maggie.setMode('stand');
-      const target = headPos.clone().add(new THREE.Vector3(0, 0.04, 0)).addScaledVector(fwd, 0.08);
-      const pos = target.clone().addScaledVector(fwd, 0.48).addScaledVector(right, 0.16);
-      pos.y = target.y + 0.04;
+      const target = headPos.clone().add(new THREE.Vector3(0, 0.03, 0)).addScaledVector(fwd, 0.06);
+      const pos = target.clone().addScaledVector(fwd, 0.44).addScaledVector(right, 0.14);
+      pos.y = target.y + 0.03;
       startCameraTween(pos, target);
     }
   }
@@ -292,17 +292,21 @@ async function init() {
           (cmd === 'roam' && maggie.state.mode === 'roam') ||
           (cmd === 'walk' && maggie.state.mode === 'walk') ||
           (cmd === 'sit' && maggie.state.action === 'sit' && maggie.state.mode === 'sit') ||
+          (cmd === 'sphinx' && maggie.state.action === 'sphinx' && maggie.state.mode === 'sphinx') ||
+          (cmd === 'squint' && maggie.state.action === 'squint' && maggie.state.mode === 'squint') ||
           (cmd === 'roll' && maggie.state.action === 'roll' && maggie.state.mode === 'roll') ||
-          (cmd === 'nap' && maggie.state.action === 'nap' && maggie.state.mode === 'nap')
+          (cmd === 'flop' && maggie.state.action === 'flop' && maggie.state.mode === 'flop')
         ));
       btn.classList.toggle('is-active', active);
     });
     const labels = {
       idle: 'Shimmering & looking around',
-      walk: 'Drifting across the studio',
+      walk: 'Trotting across the studio',
       sit: 'Sitting pretty',
+      sphinx: 'Lounging in Maggie sphinx pose',
+      squint: 'Happy sunbeam airplane-ear squint',
       roll: 'Rolling over for belly rubs',
-      nap: 'Floating in a sphinx nap',
+      flop: 'Side-flopped in a full stretch nap',
     };
     $('statusAction').textContent = isScat
       ? 'Scattered into a Maggie memory galaxy'
