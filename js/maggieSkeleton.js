@@ -148,7 +148,7 @@ export function createMaggieSkeleton() {
     time: 0,
     walkPhase: 0,
     targetPos: null,
-    heading: 0.44,
+    heading: 0.16,
     lookTarget: new THREE.Vector3(1.2, 0.9, 2.2),
     blinkTimer: 2.8,
     blinkProgress: 0,

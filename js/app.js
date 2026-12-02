@@ -47,12 +47,12 @@ async function init() {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.03, 45);
-  camera.position.set(1.94, 0.98, 1.86);
+  camera.position.set(1.88, 0.88, 1.54);
 
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   controls.dampingFactor = 0.065;
-  controls.target.set(0, 0.50, 0.04);
+  controls.target.set(0, 0.49, 0.04);
   controls.minDistance = 0.18; // lets you fly RIGHT INSIDE the floating photo cloud!
   controls.maxDistance = 6.8;
   controls.maxPolarAngle = Math.PI * 0.492;

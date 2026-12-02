@@ -259,9 +259,9 @@ function buildMaggieCloudCards(skeleton) {
     region: 'Face & Snout',
     excludeFn: (x, y, z) => {
       const absX = Math.abs(x);
-      // Generous clear orbital pocket so ZERO white cards float in front of Maggie's dark eyes or button nose
-      if (Math.hypot(absX - 0.078, y - 0.082, z - 0.118) < 0.062) return true;
-      if (Math.hypot(x, y - 0.026, z - 0.268) < 0.048) return true;
+      // Tight orbital pocket matching the actual eyeball so white brow & forehead stay 100% solid (zero holes!)
+      if (Math.hypot(absX - 0.078, y - 0.082, z - 0.118) < 0.042) return true;
+      if (Math.hypot(x, y - 0.026, z - 0.268) < 0.044) return true;
       return false;
     },
     // Exact 90° profile measured from image_5.png: smooth rounded forehead dome -> clear brow stop -> sleek tapered wedge snout!
@@ -276,9 +276,9 @@ function buildMaggieCloudCards(skeleton) {
     ],
     colorFn: (x, y, z) => {
       const absX = Math.abs(x);
-      // Crisp dark lash rim encircling Maggie's eyes
+      // Crisp dark lash rim tightly hugging Maggie's eyes
       const dEye = Math.hypot(absX - 0.078, y - 0.082, z - 0.118);
-      if (dEye < 0.070) return { rgb: DARK_RIM, priority: 2 };
+      if (dEye < 0.052) return { rgb: DARK_RIM, priority: 2 };
       // Subtle dark chin/lip shadow directly under her white whisker pad (image_2.png)
       if (z > 0.155 && z < 0.242 && y < -0.016 && y > -0.036 && absX < 0.046) {
         return { rgb: DARK_RIM, priority: 2 };
@@ -290,19 +290,35 @@ function buildMaggieCloudCards(skeleton) {
     },
   });
 
-  // Crisp bright-white forehead & snout bridge between Maggie's eyes so her brow never shows a center pinhole
+  // Solid luminous white brow, forehead & nose-bridge cards so eyes & squint slits sit on a clean solid white face (zero holes!)
   for (let k = 0; k < 12; k++) {
     const f = k / 11;
     addCard({
       bone: 'head',
-      lx: ((k % 3) - 1) * 0.014,
-      ly: 0.140 - f * 0.105,
-      lz: 0.118 + f * 0.095,
+      lx: ((k % 3) - 1) * 0.015,
+      ly: 0.145 - f * 0.105,
+      lz: 0.112 + f * 0.095,
       rgb: BRIGHT_WHITE,
       priority: 3,
-      size: 0.030 - f * 0.005,
+      size: 0.031 - f * 0.005,
       region: 'Face & Snout',
     });
+  }
+  for (const signX of [1, -1]) {
+    for (let k = 0; k < 10; k++) {
+      const row = Math.floor(k / 5);
+      const col = (k % 5) / 4;
+      addCard({
+        bone: 'head',
+        lx: signX * (0.036 + col * 0.082),
+        ly: 0.116 + row * 0.030 - col * 0.010,
+        lz: 0.092 + (1 - col) * 0.022 - row * 0.016,
+        rgb: BRIGHT_WHITE,
+        priority: 3,
+        size: 0.032,
+        region: 'Face & Snout',
+      });
+    }
   }
 
   // UNMISTAKABLE VERTICAL DARK RUSSET-BROWN TEAR STREAKS sitting cleanly proud of her bright white face (image_2..5!)
